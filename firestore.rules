@@ -1,0 +1,224 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSpecies(val) {
+      return val is string && val in ['SHEEP', 'GOAT', 'COW', 'CHICKEN', 'DUCK', 'DEER'];
+    }
+
+    function isValidScore(val) {
+      return val is int && val >= 0 && val <= 100000;
+    }
+
+    function isValidLeaderboardEntry(data, expectedUid) {
+      return data.keys().hasAll([
+          'userId',
+          'displayName',
+          'bestScore',
+          'bestAnimalScore',
+          'bestHunterScore',
+          'totalWins',
+          'totalGrazePoints',
+          'lastSpecies',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'bestScore',
+          'bestAnimalScore',
+          'bestHunterScore',
+          'totalWins',
+          'totalGrazePoints',
+          'lastSpecies',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == expectedUid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+        isValidScore(data.bestScore) &&
+        isValidScore(data.bestAnimalScore) &&
+        isValidScore(data.bestHunterScore) &&
+        isValidScore(data.totalWins) &&
+        isValidScore(data.totalGrazePoints) &&
+        isValidSpecies(data.lastSpecies) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Public non-PII global leaderboard (one doc per player UID).
+    // List queries are bounded and filtered on bestScore >= 0 to match client queries.
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() &&
+        existing().bestScore >= 0 &&
+        request.query.limit != null &&
+        request.query.limit <= 30;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidLeaderboardEntry(incoming(), request.auth.uid);
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidLeaderboardEntry(incoming(), request.auth.uid) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().bestScore >= existing().bestScore &&
+        incoming().bestAnimalScore >= existing().bestAnimalScore &&
+        incoming().bestHunterScore >= existing().bestHunterScore &&
+        incoming().totalWins >= existing().totalWins &&
+        incoming().totalGrazePoints >= existing().totalGrazePoints &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bestScore',
+          'bestAnimalScore',
+          'bestHunterScore',
+          'totalWins',
+          'totalGrazePoints',
+          'lastSpecies',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidRoomCode(id) {
+      return id is string && id.size() == 5 && id.matches('^[A-Z0-9]{5}$');
+    }
+
+    function isValidAction(val) {
+      return val is string && val in ['IDLE', 'WALK', 'RUN', 'GRAZE', 'REST', 'SLEEP', 'SPECIAL', 'SWIM'];
+    }
+
+    function isValidCoord(val) {
+      return val is number && val >= -80 && val <= 80;
+    }
+
+    function isValidAngle(val) {
+      return val is number && val >= -16 && val <= 16;
+    }
+
+    function isValidUnitComp(val) {
+      return val is number && val >= -2 && val <= 2;
+    }
+
+    function isValidRoom(data, expectedId) {
+      return data.keys().hasAll([
+          'roomId', 'status', 'species', 'mapSeed', 'hostUid', 'hostName', 'guestUid', 'guestName',
+          'hostX', 'hostY', 'hostZ', 'hostYaw', 'hostAction',
+          'guestX', 'guestY', 'guestZ', 'guestYaw', 'guestPitch', 'guestScoping',
+          'guestShotSeq', 'guestShotDirX', 'guestShotDirY', 'guestShotDirZ',
+          'winnerRole', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomId', 'status', 'species', 'mapSeed', 'hostUid', 'hostName', 'guestUid', 'guestName',
+          'hostX', 'hostY', 'hostZ', 'hostYaw', 'hostAction',
+          'guestX', 'guestY', 'guestZ', 'guestYaw', 'guestPitch', 'guestScoping',
+          'guestShotSeq', 'guestShotDirX', 'guestShotDirY', 'guestShotDirZ',
+          'winnerRole', 'createdAt', 'updatedAt'
+        ]) &&
+        data.roomId is string && data.roomId == expectedId &&
+        data.status is string && data.status in ['WAITING', 'PLAYING', 'FINISHED'] &&
+        isValidSpecies(data.species) &&
+        data.mapSeed is int && data.mapSeed >= 1 && data.mapSeed <= 2147483647 &&
+        data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32 &&
+        data.guestUid is string && data.guestUid.size() <= 128 &&
+        data.guestName is string && data.guestName.size() <= 32 &&
+        isValidCoord(data.hostX) && isValidCoord(data.hostY) && isValidCoord(data.hostZ) &&
+        isValidAngle(data.hostYaw) && isValidAction(data.hostAction) &&
+        isValidCoord(data.guestX) && isValidCoord(data.guestY) && isValidCoord(data.guestZ) &&
+        isValidAngle(data.guestYaw) && isValidAngle(data.guestPitch) &&
+        data.guestScoping is bool &&
+        data.guestShotSeq is int && data.guestShotSeq >= 0 && data.guestShotSeq <= 1000 &&
+        isValidUnitComp(data.guestShotDirX) && isValidUnitComp(data.guestShotDirY) && isValidUnitComp(data.guestShotDirZ) &&
+        data.winnerRole is string && data.winnerRole in ['', 'ANIMAL', 'HUNTER'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Ephemeral Online 1v1 match rooms (host = ANIMAL, guest = HUNTER)
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() &&
+        existing().status == 'WAITING' &&
+        request.query.limit != null &&
+        request.query.limit <= 10;
+
+      allow create: if isSignedIn() &&
+        isValidRoomCode(roomId) &&
+        isValidRoom(incoming(), roomId) &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().status == 'WAITING' &&
+        incoming().guestUid == '' &&
+        incoming().guestName == '' &&
+        incoming().winnerRole == '';
+
+      allow update: if isSignedIn() &&
+        isValidRoomCode(roomId) &&
+        isValidRoom(incoming(), roomId) &&
+        incoming().roomId == existing().roomId &&
+        incoming().species == existing().species &&
+        incoming().mapSeed == existing().mapSeed &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().hostName == existing().hostName &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Case 1: Guest joins a WAITING room
+          (existing().status == 'WAITING' &&
+            existing().guestUid == '' &&
+            request.auth.uid != existing().hostUid &&
+            incoming().guestUid == request.auth.uid &&
+            incoming().guestName.size() >= 1 &&
+            incoming().status == 'PLAYING' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['guestUid', 'guestName', 'status', 'updatedAt'])) ||
+          // Case 2: Host syncs animal position/action or finishes match
+          (request.auth.uid == existing().hostUid &&
+            (existing().status == 'WAITING' || existing().status == 'PLAYING') &&
+            (incoming().status == existing().status || incoming().status == 'FINISHED') &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'hostX', 'hostY', 'hostZ', 'hostYaw', 'hostAction', 'status', 'winnerRole', 'updatedAt'
+            ])) ||
+          // Case 3: Guest syncs hunter position/scope/shot or finishes match
+          (request.auth.uid == existing().guestUid &&
+            existing().status == 'PLAYING' &&
+            (incoming().status == existing().status || incoming().status == 'FINISHED') &&
+            incoming().guestShotSeq >= existing().guestShotSeq &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestX', 'guestY', 'guestZ', 'guestYaw', 'guestPitch', 'guestScoping',
+              'guestShotSeq', 'guestShotDirX', 'guestShotDirY', 'guestShotDirZ',
+              'status', 'winnerRole', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidRoomCode(roomId) &&
+        (request.auth.uid == existing().hostUid || request.auth.uid == existing().guestUid);
+    }
+  }
+}

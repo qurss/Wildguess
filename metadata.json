@@ -1,0 +1,6 @@
+{
+  "name": "Wildguise",
+  "description": "Blend into the herd in a charming 3D animal survival game while an autonomous hunter tries to spot the odd one out.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

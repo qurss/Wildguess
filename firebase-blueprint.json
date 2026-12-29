@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII high-score record owned by an authenticated player for Wildguise global leaderboards.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player nickname (1-32 chars, no email or PII)."
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest score achieved in any mode."
+        },
+        "bestAnimalScore": {
+          "type": "integer",
+          "description": "Highest score achieved in Animal (Saklan) mode."
+        },
+        "bestHunterScore": {
+          "type": "integer",
+          "description": "Highest score achieved in Hunter (Avla) mode."
+        },
+        "totalWins": {
+          "type": "integer",
+          "description": "Cumulative round victories across all modes."
+        },
+        "totalGrazePoints": {
+          "type": "integer",
+          "description": "Cumulative grazing points earned across rounds."
+        },
+        "lastSpecies": {
+          "type": "string",
+          "enum": ["SHEEP", "GOAT", "COW", "CHICKEN", "DUCK", "DEER"],
+          "description": "Species played in the most recent recorded round."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "bestScore",
+        "bestAnimalScore",
+        "bestHunterScore",
+        "totalWins",
+        "totalGrazePoints",
+        "lastSpecies",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OnlineRoom": {
+      "title": "OnlineRoom",
+      "description": "Compact real-time 1v1 match state document shared between host (ANIMAL) and guest (HUNTER), throttled for Spark free-tier efficiency.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "5-character uppercase alphanumeric room code." },
+        "status": { "type": "string", "enum": ["WAITING", "PLAYING", "FINISHED"] },
+        "species": { "type": "string", "enum": ["SHEEP", "GOAT", "COW", "CHICKEN", "DUCK", "DEER"] },
+        "mapSeed": { "type": "integer", "description": "Shared deterministic map & herd generation seed." },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "guestUid": { "type": "string" },
+        "guestName": { "type": "string" },
+        "hostX": { "type": "number" },
+        "hostY": { "type": "number" },
+        "hostZ": { "type": "number" },
+        "hostYaw": { "type": "number" },
+        "hostAction": { "type": "string", "enum": ["IDLE", "WALK", "RUN", "GRAZE", "REST", "SLEEP", "SPECIAL", "SWIM"] },
+        "guestX": { "type": "number" },
+        "guestY": { "type": "number" },
+        "guestZ": { "type": "number" },
+        "guestYaw": { "type": "number" },
+        "guestPitch": { "type": "number" },
+        "guestScoping": { "type": "boolean" },
+        "guestShotSeq": { "type": "integer" },
+        "guestShotDirX": { "type": "number" },
+        "guestShotDirY": { "type": "number" },
+        "guestShotDirZ": { "type": "number" },
+        "winnerRole": { "type": "string", "enum": ["", "ANIMAL", "HUNTER"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId", "status", "species", "mapSeed", "hostUid", "hostName", "guestUid", "guestName",
+        "hostX", "hostY", "hostZ", "hostYaw", "hostAction",
+        "guestX", "guestY", "guestZ", "guestYaw", "guestPitch", "guestScoping",
+        "guestShotSeq", "guestShotDirX", "guestShotDirY", "guestShotDirZ",
+        "winnerRole", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "LeaderboardEntry" },
+      "description": "One public high-score document per authenticated Google player (no PII)."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "OnlineRoom" },
+      "description": "Ephemeral 1v1 online match room deleted on cancel/exit."
+    }
+  }
+}

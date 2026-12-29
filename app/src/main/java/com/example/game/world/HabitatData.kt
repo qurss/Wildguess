@@ -1,0 +1,208 @@
+package com.example.game.world
+
+import com.example.game.core.AnimalSpecies
+
+data class HunterOutfit(
+  val coatHex: Int,
+  val vestHex: Int,
+  val pantsHex: Int,
+  val bootHex: Int,
+  val hatHex: Int,
+  val hatBandHex: Int,
+  val scarfHex: Int,
+  val packHex: Int,
+)
+
+enum class BiomeAudioProfile {
+  MEADOW,
+  HIGHLANDS,
+  PASTURE,
+  FARM,
+  POND,
+  GLADE,
+}
+
+data class HabitatConfig(
+  val species: AnimalSpecies,
+  val skyZenithRgb: FloatArray,
+  val skyHorizonRgb: FloatArray,
+  val fogColorRgb: FloatArray,
+  val fogStart: Float,
+  val fogEnd: Float,
+  val sunDir: FloatArray,
+  val sunColorRgb: FloatArray,
+  val ambientSkyRgb: FloatArray,
+  val groundBounceRgb: FloatArray,
+  val groundBaseHex: Int,
+  val groundAccentHex: Int,
+  val groundSlopeHex: Int,
+  val grassColors: IntArray,
+  val hasWater: Boolean,
+  val waterLevel: Float,
+  val pondCenterX: Float,
+  val pondCenterZ: Float,
+  val pondRadiusX: Float,
+  val pondRadiusZ: Float,
+  val waterDeepHex: Int,
+  val waterShallowHex: Int,
+  val treeColorA: Int,
+  val treeColorB: Int,
+  val trunkColor: Int,
+  val rockColor: Int,
+  val flowerColors: IntArray,
+  val hunterOutfit: HunterOutfit,
+  val audioProfile: BiomeAudioProfile,
+  val hillHeight: Float,
+  val hillFreq: Float,
+)
+
+/**
+ * Warm golden-hour cozy palettes tuned for soft sunlit depth & welcoming atmosphere.
+ */
+object HabitatCatalog {
+  fun forSpecies(species: AnimalSpecies): HabitatConfig = when (species) {
+    AnimalSpecies.SHEEP -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.45f, 0.72f, 0.94f),
+      skyHorizonRgb = floatArrayOf(1.00f, 0.93f, 0.79f), // golden warm morning
+      fogColorRgb = floatArrayOf(0.95f, 0.92f, 0.80f),
+      fogStart = 30f, fogEnd = 74f,
+      sunDir = floatArrayOf(0.62f, 0.68f, 0.38f),
+      sunColorRgb = floatArrayOf(1.00f, 0.91f, 0.72f),
+      ambientSkyRgb = floatArrayOf(0.88f, 0.90f, 0.95f),
+      groundBounceRgb = floatArrayOf(0.48f, 0.54f, 0.28f),
+      groundBaseHex = 0x82C258,
+      groundAccentHex = 0xA8D464,
+      groundSlopeHex = 0x6BA446,
+      grassColors = intArrayOf(0x69AD45, 0x7EC250, 0x97CE5B),
+      hasWater = false, waterLevel = -10f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 0f, pondRadiusZ = 0f,
+      waterDeepHex = 0x3D9CB0, waterShallowHex = 0x6AD1C9,
+      treeColorA = 0x4E8E43, treeColorB = 0x72B253, trunkColor = 0x825A39, rockColor = 0xA7A49A,
+      flowerColors = intArrayOf(0xFFFDF5, 0xFFE059, 0xFF8C94, 0x8EC7F8, 0xFFD0A6),
+      hunterOutfit = HunterOutfit(0x6D8B58, 0x49613B, 0x5A4939, 0x3E2C1F, 0x7E5E3E, 0xE6B143, 0xE07452, 0x8F6D45),
+      audioProfile = BiomeAudioProfile.MEADOW,
+      hillHeight = 1.6f, hillFreq = 0.085f,
+    )
+
+    AnimalSpecies.GOAT -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.38f, 0.65f, 0.90f),
+      skyHorizonRgb = floatArrayOf(0.98f, 0.90f, 0.80f),
+      fogColorRgb = floatArrayOf(0.92f, 0.87f, 0.80f),
+      fogStart = 28f, fogEnd = 70f,
+      sunDir = floatArrayOf(-0.56f, 0.66f, 0.45f),
+      sunColorRgb = floatArrayOf(1.00f, 0.92f, 0.78f),
+      ambientSkyRgb = floatArrayOf(0.84f, 0.88f, 0.96f),
+      groundBounceRgb = floatArrayOf(0.50f, 0.48f, 0.36f),
+      groundBaseHex = 0x8EB066,
+      groundAccentHex = 0xB8BA76,
+      groundSlopeHex = 0x8F8A7E,
+      grassColors = intArrayOf(0x789955, 0x90AE62, 0xB0AE69),
+      hasWater = false, waterLevel = -10f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 0f, pondRadiusZ = 0f,
+      waterDeepHex = 0x3D9CB0, waterShallowHex = 0x6AD1C9,
+      treeColorA = 0x427546, treeColorB = 0x5F9359, trunkColor = 0x785237, rockColor = 0x99958F,
+      flowerColors = intArrayOf(0xCF9CE8, 0xFFF0A6, 0xFAF4EA, 0xF4A688),
+      hunterOutfit = HunterOutfit(0xAD563B, 0x626656, 0x4A4842, 0x33261E, 0x5C6350, 0xC9954E, 0xF0CE75, 0x7A5940),
+      audioProfile = BiomeAudioProfile.HIGHLANDS,
+      hillHeight = 3.1f, hillFreq = 0.11f,
+    )
+
+    AnimalSpecies.COW -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.42f, 0.69f, 0.93f),
+      skyHorizonRgb = floatArrayOf(1.00f, 0.90f, 0.72f), // amber afternoon pasture
+      fogColorRgb = floatArrayOf(0.97f, 0.90f, 0.76f),
+      fogStart = 32f, fogEnd = 78f,
+      sunDir = floatArrayOf(0.68f, 0.60f, 0.34f),
+      sunColorRgb = floatArrayOf(1.00f, 0.89f, 0.67f),
+      ambientSkyRgb = floatArrayOf(0.86f, 0.88f, 0.92f),
+      groundBounceRgb = floatArrayOf(0.50f, 0.52f, 0.25f),
+      groundBaseHex = 0x7CB84C,
+      groundAccentHex = 0xA8CB56,
+      groundSlopeHex = 0x679A3D,
+      grassColors = intArrayOf(0x69A140, 0x82B74B, 0xA6C752),
+      hasWater = false, waterLevel = -10f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 0f, pondRadiusZ = 0f,
+      waterDeepHex = 0x3D9CB0, waterShallowHex = 0x6AD1C9,
+      treeColorA = 0x59943E, treeColorB = 0x8BBF4B, trunkColor = 0x7A5334, rockColor = 0xA69F91,
+      flowerColors = intArrayOf(0xFFF6D6, 0xFFD147, 0xF59F56, 0xFFFDF5),
+      hunterOutfit = HunterOutfit(0xAE4C42, 0x455E7B, 0x425874, 0x4D3222, 0xC69F64, 0x803D2D, 0xF6DA7B, 0x7A5537),
+      audioProfile = BiomeAudioProfile.PASTURE,
+      hillHeight = 1.0f, hillFreq = 0.065f,
+    )
+
+    AnimalSpecies.CHICKEN -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.46f, 0.74f, 0.95f),
+      skyHorizonRgb = floatArrayOf(1.00f, 0.92f, 0.75f),
+      fogColorRgb = floatArrayOf(0.97f, 0.91f, 0.77f),
+      fogStart = 30f, fogEnd = 74f,
+      sunDir = floatArrayOf(0.55f, 0.74f, 0.28f),
+      sunColorRgb = floatArrayOf(1.00f, 0.92f, 0.72f),
+      ambientSkyRgb = floatArrayOf(0.89f, 0.90f, 0.94f),
+      groundBounceRgb = floatArrayOf(0.60f, 0.49f, 0.29f),
+      groundBaseHex = 0x9BC056,
+      groundAccentHex = 0xD6B06B,
+      groundSlopeHex = 0x81A347,
+      grassColors = intArrayOf(0x7DA847, 0x9AC054, 0xC4C45E),
+      hasWater = false, waterLevel = -10f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 0f, pondRadiusZ = 0f,
+      waterDeepHex = 0x3D9CB0, waterShallowHex = 0x6AD1C9,
+      treeColorA = 0x679B40, treeColorB = 0x93C24E, trunkColor = 0x845B3B, rockColor = 0xB2A391,
+      flowerColors = intArrayOf(0xFFD23F, 0xFFF3B0, 0xF28482, 0xFFA94D),
+      hunterOutfit = HunterOutfit(0xCFB882, 0x4A6B82, 0x3F5C73, 0x543825, 0x8B6B46, 0xC75146, 0xEC844B, 0x9E7D52),
+      audioProfile = BiomeAudioProfile.FARM,
+      hillHeight = 0.65f, hillFreq = 0.06f,
+    )
+
+    AnimalSpecies.DUCK -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.40f, 0.73f, 0.92f),
+      skyHorizonRgb = floatArrayOf(0.96f, 0.95f, 0.83f),
+      fogColorRgb = floatArrayOf(0.91f, 0.94f, 0.85f),
+      fogStart = 28f, fogEnd = 70f,
+      sunDir = floatArrayOf(-0.46f, 0.72f, 0.45f),
+      sunColorRgb = floatArrayOf(1.00f, 0.94f, 0.78f),
+      ambientSkyRgb = floatArrayOf(0.82f, 0.92f, 0.96f),
+      groundBounceRgb = floatArrayOf(0.42f, 0.56f, 0.38f),
+      groundBaseHex = 0x74B85B,
+      groundAccentHex = 0x9CD06E,
+      groundSlopeHex = 0xCBB17A,
+      grassColors = intArrayOf(0x5CA24C, 0x76B959, 0x96CC6A),
+      hasWater = true, waterLevel = 0.0f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 10.2f, pondRadiusZ = 8.4f,
+      waterDeepHex = 0x2F96AE, waterShallowHex = 0x62CBBF,
+      treeColorA = 0x4E9A54, treeColorB = 0x79C268, trunkColor = 0x77573E, rockColor = 0x9AA098,
+      flowerColors = intArrayOf(0xFBB9C8, 0xFFFDF5, 0xFFE680, 0xA8DCF8),
+      hunterOutfit = HunterOutfit(0x496F78, 0xE0B346, 0x3D4C52, 0x2F3B2F, 0x3F6168, 0xE0B346, 0xF2D070, 0x5E6E52),
+      audioProfile = BiomeAudioProfile.POND,
+      hillHeight = 1.1f, hillFreq = 0.07f,
+    )
+
+    AnimalSpecies.DEER -> HabitatConfig(
+      species = species,
+      skyZenithRgb = floatArrayOf(0.44f, 0.64f, 0.85f),
+      skyHorizonRgb = floatArrayOf(1.00f, 0.86f, 0.65f), // cozy golden sunset woodland
+      fogColorRgb = floatArrayOf(0.95f, 0.85f, 0.69f),
+      fogStart = 26f, fogEnd = 66f,
+      sunDir = floatArrayOf(0.72f, 0.56f, -0.35f),
+      sunColorRgb = floatArrayOf(1.00f, 0.85f, 0.58f),
+      ambientSkyRgb = floatArrayOf(0.86f, 0.84f, 0.88f),
+      groundBounceRgb = floatArrayOf(0.49f, 0.45f, 0.24f),
+      groundBaseHex = 0x7CA64A,
+      groundAccentHex = 0xC2B455,
+      groundSlopeHex = 0x67893E,
+      grassColors = intArrayOf(0x69943E, 0x8BA848, 0xBAA84D),
+      hasWater = false, waterLevel = -10f,
+      pondCenterX = 0f, pondCenterZ = 0f, pondRadiusX = 0f, pondRadiusZ = 0f,
+      waterDeepHex = 0x3D9CB0, waterShallowHex = 0x6AD1C9,
+      treeColorA = 0x457A3F, treeColorB = 0xC7983E, trunkColor = 0xDFD5C5, rockColor = 0x999588,
+      flowerColors = intArrayOf(0xF6C453, 0xFFF2CC, 0xEB8A62, 0xFFD980),
+      hunterOutfit = HunterOutfit(0x496B48, 0x745437, 0x473D32, 0x2F241B, 0x5A432F, 0xD68443, 0xE6AD4F, 0x634E34),
+      audioProfile = BiomeAudioProfile.GLADE,
+      hillHeight = 1.45f, hillFreq = 0.08f,
+    )
+  }
+}
